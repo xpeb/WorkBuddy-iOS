@@ -200,14 +200,20 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				FRAMEWORK_SEARCH_PATHS = (
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator",
 				);
-				HEADER_SEARCH_PATHS = (
+				"HEADER_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64/Python.framework/Headers",
+				);
+				"HEADER_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator/Python.framework/Headers",
 				);
 				OTHER_LDFLAGS = (
@@ -242,14 +248,20 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				FRAMEWORK_SEARCH_PATHS = (
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator",
 				);
-				HEADER_SEARCH_PATHS = (
+				"HEADER_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64/Python.framework/Headers",
+				);
+				"HEADER_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
 					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator/Python.framework/Headers",
 				);
 				OTHER_LDFLAGS = (
