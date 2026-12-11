@@ -129,13 +129,14 @@ jobs:
           ## 更新内容
           $CHANGES"
 
-            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            # 重新打同一个 tag 时先清掉旧 Release（删 tag 会让旧 Release 变 draft）
+            gh release delete "$TAG" --yes --cleanup-tag=false >/dev/null 2>&1 || true
+            gh release create "$TAG" \
               --title "WorkBuddy ${TAG}" \
               --notes "$NOTES" \
               --verify-tag \
               --latest
             gh release upload "$TAG" "$IPA_PATH" --clobber
-            gh release edit "$TAG" --notes "$NOTES" --latest
             echo "已发布正式版本 $TAG"
           else
             NOTES="$HEADER
