@@ -40,7 +40,7 @@ rm -rf "$APP/Frameworks/Python.framework"
 mkdir -p "$APP/Frameworks"
 cp -R "$XCF/$SLICE/Python.framework" "$APP/Frameworks/"
 
-echo "→ python/lib/$PYLIB（标准库 + $ARCH_DIR 的 lib-dynload）"
+echo "→ python/lib/${PYLIB}（标准库 + ${ARCH_DIR} 的 lib-dynload）"
 rm -rf "$APP/python"
 mkdir -p "$APP/python/lib"
 cp -R "$XCF/lib/$PYLIB" "$APP/python/lib/"

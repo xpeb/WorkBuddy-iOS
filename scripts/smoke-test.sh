@@ -28,7 +28,7 @@ if [ -z "$DEVICE" ]; then
   echo "找不到可用的 iPhone 模拟器" >&2
   exit 1
 fi
-echo "模拟器：$DEVICE（宿主架构 $ARCH）"
+echo "模拟器：${DEVICE}（宿主架构 ${ARCH}）"
 
 echo "== 构建 Debug =="
 xcodebuild -project WorkBuddy.xcodeproj -scheme WorkBuddy -configuration Debug \
