@@ -115,7 +115,7 @@ jobs:
 
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             TAG="${GITHUB_REF_NAME}"
-            PREV=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+            PREV=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${TAG}^" 2>/dev/null || true)
             if [ -n "$PREV" ]; then
               LOG=$(git log --no-merges --pretty='- %s（%h）' "${PREV}..${TAG}" | head -40)
               CHANGES="**变更（${PREV} → ${TAG}）**
