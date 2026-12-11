@@ -12,8 +12,23 @@ struct ServerSettings: Codable, Equatable {
     var trustSelfSigned: Bool = false
     var keepScreenOn: Bool = false
     var openExternalLinksInSafari: Bool = false
+    /// 使用 App 内嵌的本机网关（127.0.0.1:8788）
+    var useLocalGateway: Bool = true
 
-    static let storageKey = "workbuddy.settings.v1"
+    static let storageKey = "workbuddy.settings.v2"
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        serverURL = try container.decodeIfPresent(String.self, forKey: .serverURL) ?? ""
+        recentURLs = try container.decodeIfPresent([String].self, forKey: .recentURLs) ?? []
+        desktopMode = try container.decodeIfPresent(Bool.self, forKey: .desktopMode) ?? false
+        trustSelfSigned = try container.decodeIfPresent(Bool.self, forKey: .trustSelfSigned) ?? false
+        keepScreenOn = try container.decodeIfPresent(Bool.self, forKey: .keepScreenOn) ?? false
+        openExternalLinksInSafari = try container.decodeIfPresent(Bool.self, forKey: .openExternalLinksInSafari) ?? false
+        useLocalGateway = try container.decodeIfPresent(Bool.self, forKey: .useLocalGateway) ?? true
+    }
 
     static func load() -> ServerSettings {
         guard let data = UserDefaults.standard.data(forKey: storageKey),
@@ -53,6 +68,9 @@ final class BrowserModel {
     var currentURLString: String = ""
     var errorMessage: String?
 
+    /// 本机网关启动状态
+    var gatewayState: GatewayState = .idle
+
     /// 每连一次服务器递增，WebView 据此执行一次加载
     var loadToken: Int = 0
     /// 待加载地址（与 loadToken 配套）
@@ -62,12 +80,16 @@ final class BrowserModel {
 
     // MARK: 派生状态
 
-    var hasServer: Bool { Self.parseURL(settings.serverURL) != nil }
+    var hasServer: Bool { settings.useLocalGateway || Self.parseURL(settings.serverURL) != nil }
 
-    var homeURL: URL? { Self.parseURL(settings.serverURL) }
+    var homeURL: URL? {
+        if settings.useLocalGateway { return LocalGateway.baseURL }
+        return Self.parseURL(settings.serverURL)
+    }
 
     var serverHostLabel: String {
-        guard let url = homeURL else { return "未配置" }
+        if settings.useLocalGateway { return "本机 " + LocalGateway.displayAddress }
+        guard let url = Self.parseURL(settings.serverURL) else { return "未配置" }
         return url.host.map { "\($0)\(url.port.map { ":\($0)" } ?? "")" } ?? url.absoluteString
     }
 
@@ -94,7 +116,42 @@ final class BrowserModel {
 
     func bootstrap() {
         applySettingsToRuntime()
-        if loadToken == 0, let url = homeURL {
+        if settings.useLocalGateway {
+            startLocalGateway()
+        } else if loadToken == 0, let url = homeURL {
+            load(url)
+        }
+    }
+
+    /// 启动 App 内嵌的 Python 网关，等它就绪后加载看板
+    func startLocalGateway(force: Bool = false) {
+        guard settings.useLocalGateway else { return }
+        if !force {
+            if case .starting = gatewayState { return }
+            if case .ready = gatewayState { return }
+        }
+        gatewayState = .starting
+        LocalGateway.start()
+
+        Task { @MainActor in
+            let ready = await LocalGateway.waitUntilReady()
+            if ready {
+                self.gatewayState = .ready
+                self.load(LocalGateway.baseURL)
+            } else {
+                let detail = LocalGateway.lastError ?? "本机网关启动超时"
+                self.gatewayState = .failed(detail)
+            }
+        }
+    }
+
+    /// 关掉内嵌网关，改用远程地址（会清掉本机服务状态）
+    func switchToRemote(_ address: String? = nil) {
+        settings.useLocalGateway = false
+        gatewayState = .idle
+        if let address, !address.isEmpty {
+            _ = connect(to: address)
+        } else if let url = Self.parseURL(settings.serverURL) {
             load(url)
         }
     }
@@ -125,6 +182,7 @@ final class BrowserModel {
     func connect(to raw: String) -> Bool {
         guard let url = Self.parseURL(raw) else { return false }
         var updated = settings
+        updated.useLocalGateway = false
         updated.serverURL = url.absoluteString
         var recents = updated.recentURLs.filter { $0 != url.absoluteString }
         recents.insert(url.absoluteString, at: 0)
@@ -223,4 +281,13 @@ final class BrowserModel {
         settings = ServerSettings()
         clearWebsiteData()
     }
+}
+
+// MARK: - 本机网关状态
+
+enum GatewayState: Equatable {
+    case idle
+    case starting
+    case ready
+    case failed(String)
 }

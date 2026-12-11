@@ -17,6 +17,9 @@ struct ContentView: View {
                 ServerSetupView(model: model, showScanner: $showScanner)
             }
         }
+        .overlay {
+            gatewayOverlay
+        }
         .animation(.easeInOut(duration: 0.25), value: model.hasServer)
         .sheet(isPresented: $showSettings) {
             SettingsView(model: model)
@@ -34,6 +37,26 @@ struct ContentView: View {
         }
         .onChange(of: model.settings.desktopMode) { _, _ in
             model.reload()
+        }
+    }
+
+    // MARK: 本机网关遮罩
+
+    @ViewBuilder
+    private var gatewayOverlay: some View {
+        if model.settings.useLocalGateway {
+            switch model.gatewayState {
+            case .starting:
+                GatewayStartingOverlay()
+                    .transition(.opacity)
+            case .failed(let message):
+                GatewayFailureOverlay(message: message,
+                                      retry: { model.startLocalGateway(force: true) },
+                                      useRemote: { showSettings = true })
+                    .transition(.opacity)
+            default:
+                EmptyView()
+            }
         }
     }
 
@@ -176,4 +199,100 @@ private struct ErrorOverlay: View {
 
 #Preview {
     ContentView(model: BrowserModel())
+}
+
+// MARK: - 本机网关启动中
+
+private struct GatewayStartingOverlay: View {
+
+    @State private var spinning = false
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color.accentColor.opacity(0.16), Color(uiColor: .systemBackground)],
+                           startPoint: .top, endPoint: .center)
+                .ignoresSafeArea()
+
+            VStack(spacing: 20) {
+                Image("AppLogo")
+                    .resizable()
+                    .frame(width: 74, height: 74)
+                    .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                    .shadow(color: Color.accentColor.opacity(0.3), radius: 16, y: 8)
+
+                ProgressView()
+                    .controlSize(.regular)
+
+                VStack(spacing: 6) {
+                    Text("正在启动本机网关")
+                        .font(.headline)
+                    Text("首次启动要初始化内嵌的 Python 运行时\n和网关模块，大约 10–40 秒")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(28)
+            .frame(maxWidth: 340)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+            }
+            .padding(24)
+        }
+    }
+}
+
+// MARK: - 本机网关启动失败
+
+private struct GatewayFailureOverlay: View {
+
+    let message: String
+    let retry: () -> Void
+    let useRemote: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground)
+                .opacity(0.97)
+                .ignoresSafeArea()
+
+            VStack(spacing: 14) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(.orange)
+
+                Text("本机网关没能启动")
+                    .font(.headline)
+
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 12) {
+                    Button {
+                        useRemote()
+                    } label: {
+                        Text("改用远程地址").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button {
+                        retry()
+                    } label: {
+                        Text("重试").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding(.top, 4)
+            }
+            .padding(24)
+            .frame(maxWidth: 360)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(24)
+        }
+    }
 }

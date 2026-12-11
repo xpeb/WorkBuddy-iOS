@@ -200,6 +200,22 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64/Python.framework/Headers",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator/Python.framework/Headers",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Python,
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "WorkBuddy/WorkBuddy-Bridging-Header.h";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "WorkBuddy-Info.plist";
@@ -226,6 +242,22 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64/Python.framework/Headers",
+					"$(SRCROOT)/Vendor/Python.xcframework/ios-arm64_x86_64-simulator/Python.framework/Headers",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Python,
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "WorkBuddy/WorkBuddy-Bridging-Header.h";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "WorkBuddy-Info.plist";

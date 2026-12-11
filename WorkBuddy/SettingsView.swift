@@ -14,6 +14,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                localSection
                 serverSection
                 if !model.settings.recentURLs.isEmpty {
                     recentSection
@@ -52,6 +53,61 @@ struct SettingsView: View {
             } message: {
                 Text("会清空服务器地址、偏好设置、Cookie 与网页缓存，下次打开需要重新填写地址。")
             }
+        }
+    }
+
+    // MARK: 本机网关
+
+    private var localSection: some View {
+        Section {
+            Toggle(isOn: $model.settings.useLocalGateway) {
+                Label("使用 App 内嵌网关", systemImage: "iphone.gen3")
+            }
+            .onChange(of: model.settings.useLocalGateway) { _, enabled in
+                if enabled {
+                    model.startLocalGateway(force: true)
+                }
+            }
+
+            HStack {
+                Text("网关状态")
+                Spacer()
+                Text(gatewayStatusText)
+                    .foregroundStyle(gatewayStatusColor)
+            }
+
+            if model.settings.useLocalGateway {
+                HStack {
+                    Text("地址")
+                    Spacer()
+                    Text(LocalGateway.displayAddress)
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("运行方式")
+        } footer: {
+            Text("开启后网关（CPython + workbuddy2api-hub）直接跑在 App 进程内，不需要电脑；关闭则连接外部服务器地址。")
+                .font(.caption2)
+        }
+    }
+
+    private var gatewayStatusText: String {
+        switch model.gatewayState {
+        case .idle: return model.settings.useLocalGateway ? "未启动" : "已关闭"
+        case .starting: return "启动中…"
+        case .ready: return "运行中"
+        case .failed: return "启动失败"
+        }
+    }
+
+    private var gatewayStatusColor: Color {
+        switch model.gatewayState {
+        case .ready: return .green
+        case .failed: return .red
+        case .starting: return .orange
+        case .idle: return .secondary
         }
     }
 

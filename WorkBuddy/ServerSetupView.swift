@@ -126,6 +126,18 @@ struct ServerSetupView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.roundedRectangle(radius: 13))
+
+            Button {
+                model.settings.useLocalGateway = true
+                model.startLocalGateway(force: true)
+            } label: {
+                Label("用 App 内嵌的本机网关", systemImage: "iphone.gen3")
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 13))
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))

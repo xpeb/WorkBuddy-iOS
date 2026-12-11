@@ -58,6 +58,12 @@ jobs:
           xcodebuild -version
           echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
 
+      - name: Fetch vendored runtime (CPython for iOS + gateway)
+        run: ./scripts/fetch-vendor.sh
+
+      - name: Simulator smoke test (embedded gateway on 127.0.0.1:8788)
+        run: ./scripts/smoke-test.sh
+
       - name: Build (Release, unsigned)
         env:
           VERSION: ${{ steps.meta.outputs.version }}
@@ -76,6 +82,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="" \
             clean archive
+
+      - name: Assemble app (python runtime + gateway)
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/WorkBuddy.xcarchive/Products/Applications/WorkBuddy.app"
+          ./scripts/prepare-app.sh "$APP" device "$(uname -m)"
 
       - name: Package unsigned IPA
         env:
