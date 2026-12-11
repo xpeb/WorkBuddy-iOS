@@ -91,9 +91,20 @@ xcodebuild -project WorkBuddy.xcodeproj -scheme WorkBuddy -configuration Release
 
 工作流 `.github/workflows/build.yml` 会在 `macos-latest` 上自动挑最新的 Xcode／iOS SDK，`CODE_SIGNING_ALLOWED=NO` 出未签名 archive，再打成 `WorkBuddy-unsigned.ipa`：
 
-- 触发方式：push 到 `main`，或 Actions 页面手动 `Run workflow`
-- 产物：Actions → 运行 → Artifacts，以及 [Releases（latest）](https://github.com/xpeb/WorkBuddy-iOS/releases/tag/latest)
-- 日志会打印实际使用的 Xcode 版本与 iOS SDK 版本
+| 触发 | 结果 |
+| --- | --- |
+| push 到 `main` | 更新滚动预发布 `latest`（文件名 `WorkBuddy-unsigned.ipa`），不算正式版本 |
+| 推送 `v*` 标签 | **正式 Release**：标题 `WorkBuddy v1.0.0`，资产 `WorkBuddy-1.0.0-unsigned.ipa`，`MARKETING_VERSION` 取自标签，更新日志自动从上一个标签以来的提交生成，并标记为 Latest |
+| Actions 页面手动 Run | 同上，按 `main` 处理 |
+
+发一个正式版：
+
+```bash
+git tag v1.0.0          # 版本号随意，v 前缀必须有
+git push origin v1.0.0
+```
+
+推送后 Actions 里会出现名为 `Build IPA` 的运行，跑完在 [Releases](https://github.com/xpeb/WorkBuddy-iOS/releases) 就能看到正式版；滚动构建仍是预发布，不会被标成 Latest。
 
 安装未签名 IPA 的三种方式：
 
