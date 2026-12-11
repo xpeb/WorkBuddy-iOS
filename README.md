@@ -6,7 +6,9 @@
 > [Releases → latest](https://github.com/xpeb/WorkBuddy-iOS/releases/tag/latest)，
 > 或从 Actions 运行的 Artifacts 下载。未签名 IPA 需要自行重签名（Sideloadly / AltStore 用 Apple ID 签，或用开发者证书重签）才能装到手机。
 
-一个 Swift + SwiftUI + WKWebView 的原生外壳 App，用来把 **workbuddy2api-hub** 的 Web 控制台（`http://<电脑IP>:8788/`）装进 iPhone / iPad 里，使用 **iOS 27 SDK** 构建，最低支持 iOS 18.4。
+一个 Swift + SwiftUI + WKWebView 的原生 App，把 **workbuddy2api-hub** 整个网关（CPython 3.13 + Python 源码）**内嵌进 App**：
+启动后网关直接在本机 `127.0.0.1:8788` 跑起来，控制台就在 App 里打开——**不需要电脑、不需要局域网**，飞机上也能用。
+同时保留「远程模式」，可切到别处的网关地址。使用 **iOS 27 SDK** 构建，最低支持 iOS 18.4。
 
 ![App 图标](WorkBuddy/Assets.xcassets/AppIcon.appiconset/AppIcon.png)
 
@@ -16,7 +18,8 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 服务器地址配置 | 首次启动引导页，支持 `192.168.1.10:8788` 这种简写，自动补 `http://` |
+| **本机网关（默认）** | App 进程内嵌 CPython 3.13 + 网关源码，启动即在 `127.0.0.1:8788` 服务，完全离线可用 |
+| 远程模式 | 可切换到外部网关地址，支持 `192.168.1.10:8788` 简写，自动补 `http://` |
 | 二维码配置 | 摄像头扫码，直接把网关地址填进去（也支持 `workbuddy://open?url=...`） |
 | 最近使用 | 保存最近 8 个地址，一键切换（家里 / 公司 / 穿透地址） |
 | 登录态保持 | 持久化 Cookie 与 LocalStorage，看板密码登录一次即可 |
@@ -69,7 +72,11 @@ open WorkBuddy.xcodeproj
 # 3) 选真机运行（免费账号 7 天签名，付费账号 1 年）
 ```
 
-命令行构建：
+命令行构建（先拉运行时，约 130 MB，不入库）：
+
+```bash
+./scripts/fetch-vendor.sh
+```
 
 ```bash
 # 模拟器（无需签名）
@@ -116,7 +123,21 @@ git push origin v1.0.0
 
 ---
 
-## 4. 首次配置
+## 4. 本机网关（默认模式）
+
+启动 App → 显示「正在启动本机网关」→ 内嵌 Python 把 `wb_proxy.py` 跑起来 → WebView 打开 `http://127.0.0.1:8788/`。
+
+- **体积**：IPA 约 22 MB（解包 ~82 MB，其中 CPython 标准库 50 MB、`Python.framework` 7.6 MB）
+- **启动耗时**：模拟器实测约 2 秒；真机首次启动通常 3–10 秒（要导入 60+ 个 Python 模块）
+- **数据目录**：`Documents/gateway/`，账号、用量、日志都写在这里；删除 App 会一起清掉
+- **运行时**：BeeWare [Python-Apple-support](https://github.com/beeware/Python-Apple-support) 的 `Python.xcframework`（3.13-b19），CI 构建时下载到 `Vendor/`，不入库
+- **限制**：iOS 会在 App 退到后台后暂停进程，回到前台自动恢复；App 被系统杀掉后，下次打开重新启动网关（数据还在）
+
+想改成连外部网关：设置 →「使用 App 内嵌网关」关掉，填地址即可；也可以随时再打开。
+
+> 内嵌的是**未修改的上游网关代码**（构建时从 `niyouqianma/workbuddy2api-hub` 拉取），升级网关只需重新构建 App。
+
+## 5. 首次配置（远程模式）
 
 1. 在电脑上启动网关，并且要**局域网可见**：
    - Windows：双击 `start-wb-proxy-lan.bat`
@@ -128,7 +149,7 @@ git push origin v1.0.0
 
 ---
 
-## 5. 常见问题
+## 6. 常见问题
 
 **连不上 / 一直转圈**
 - 先用手机的 Safari 直接访问 `http://电脑IP:8788/`。Safari 也不通 → 是网关或防火墙问题，不是 App 问题。
@@ -152,7 +173,7 @@ App 沙盒 `Documents/Downloads/`，下载完会自动弹出分享面板，可�
 
 ---
 
-## 6. 说明
+## 7. 说明
 
 - 这是一个**外壳**：控制台本身的界面、逻辑、接口都在 `workbuddy2api-hub` 仓库里，服务端起什么版本，App 里就是什么版本，不用跟着发版。
 - 工程没有第三方依赖，纯系统框架（SwiftUI / WebKit / AVFoundation）。
