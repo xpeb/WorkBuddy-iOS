@@ -105,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          HEADER="未签名 IPA（$XCODE，iOS SDK $SDK，构建 #${GITHUB_RUN_NUMBER}，提交 ${GITHUB_SHA::7}）。
+          HEADER="未签名 IPA（${XCODE}，iOS SDK ${SDK}，构建 #${GITHUB_RUN_NUMBER}，提交 ${GITHUB_SHA::7}）。
 
           ## 安装
           未签名 IPA 需要自行重签名：
