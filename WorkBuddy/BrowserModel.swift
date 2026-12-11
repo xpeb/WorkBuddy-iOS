@@ -30,6 +30,7 @@ struct ServerSettings: Codable, Equatable {
 
 // MARK: - 浏览器模型
 
+@Observable
 final class BrowserModel {
 
     static let desktopUserAgent =

@@ -6,7 +6,7 @@
 > [Releases → latest](https://github.com/xpeb/WorkBuddy-iOS/releases/tag/latest)，
 > 或从 Actions 运行的 Artifacts 下载。未签名 IPA 需要自行重签名（Sideloadly / AltStore 用 Apple ID 签，或用开发者证书重签）才能装到手机。
 
-一个 Swift + SwiftUI + WKWebView 的原生外壳 App，用来把 **workbuddy2api-hub** 的 Web 控制台（`http://<电脑IP>:8788/`）装进 iPhone / iPad 里，使用 **iOS 27 SDK** 构建，最低支持 iOS 18.0。
+一个 Swift + SwiftUI + WKWebView 的原生外壳 App，用来把 **workbuddy2api-hub** 的 Web 控制台（`http://<电脑IP>:8788/`）装进 iPhone / iPad 里，使用 **iOS 27 SDK** 构建，最低支持 iOS 18.4。
 
 ![App 图标](WorkBuddy/Assets.xcassets/AppIcon.appiconset/AppIcon.png)
 
